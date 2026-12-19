@@ -1,10 +1,13 @@
 # Changelog
 
 All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
-[Semantic Versioning](https://semver.org/).
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+Versions use calendar versioning `YEAR.MONTH.PATCH` (for example `2026.12.0`,
+then `2026.12.1` for later fixes in the same month). The first release of each
+month starts again at `.0`.
+
+## [2026.12.0] - 2026-12-19
 
 ### Added
 
@@ -14,3 +17,5 @@ All notable changes to this project are documented here. The format follows
   automatic date windowing.
 - Known sites of the Global Omnium group.
 - `aguasgo` command line tool.
+
+[2026.12.0]: https://github.com/carlos-48/aguasgo-py/releases/tag/v2026.12.0

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aguasgo-py"
-version = "0.1.0"
+version = "2026.12.0"
 description = "Async Python client for the Global Omnium virtual office (water consumption)."
 readme = "README.md"
 license = "MIT"
@@ -13,7 +13,7 @@ authors = [{ name = "carlos-48", email = "karloselmaster@gmail.com" }]
 requires-python = ">=3.13"
 keywords = ["global omnium", "emivasa", "aguas de valencia", "water", "home assistant", "asyncio"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Framework :: AsyncIO",
     "Intended Audience :: Developers",
     "Natural Language :: English",
