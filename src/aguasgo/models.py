@@ -1,0 +1,121 @@
+"""Data models returned by the Global Omnium virtual office client."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime
+from typing import Any, Self
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Contract:
+    """A water supply contract associated with the account."""
+
+    reference: str
+    """Contract reference (stable identifier, e.g. ``12345678/001``)."""
+    address: str
+    town: str
+    status: str
+    selection_code: str = field(repr=False)
+    """Opaque code used by the site to select this contract (may change per session)."""
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class HourlyReading:
+    """Water consumed during one hour."""
+
+    start: datetime
+    """Start of the hour (timezone-aware, UTC)."""
+    consumption_liters: float
+    """Litres consumed between ``start`` and ``start + 1 h``."""
+    meter_reading_m3: float
+    """Meter index at ``start`` in cubic metres."""
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class HourlyConsumption:
+    """Hourly readings for a date range plus any alarms reported by the site."""
+
+    readings: tuple[HourlyReading, ...]
+    alarms: tuple[str, ...] = ()
+    """Informational alarms, e.g. continuous night-time consumption."""
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class DailyReading:
+    """Water consumed during one day, as reported by the smart meter."""
+
+    period_start: date
+    period_end: date
+    read_at: datetime
+    """Timestamp of the meter reading (timezone-aware, UTC)."""
+    consumption_m3: float
+    meter_reading_m3: float
+    reading_type: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class BilledReading:
+    """A meter reading used for billing (usually every two months)."""
+
+    read_on: date
+    period: str
+    """Billing period as reported by the site, e.g. ``2026/6``."""
+    consumption_m3: float
+    meter_reading_m3: float
+    reading_type: str
+    remarks: str | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class OtpChallenge:
+    """Pending second login step; pass it to ``AguasGoClient.verify_otp``.
+
+    Only valid on the client instance that created it.
+    """
+
+    email: str
+    password: str = field(repr=False)
+    login_use: str = field(repr=False)
+    user_token: str = field(repr=False)
+    state: str = field(repr=False)
+    action: str = field(default="", repr=False)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SessionState:
+    """Serializable authenticated session, used to resume without a new OTP."""
+
+    base_url: str
+    cookies: dict[str, str] = field(repr=False)
+    authenticated_at: datetime
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return a JSON-serializable representation."""
+        return {
+            "base_url": self.base_url,
+            "cookies": dict(self.cookies),
+            "authenticated_at": self.authenticated_at.isoformat(),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> Self:
+        """Build a session state from ``to_dict`` output.
+
+        Raises:
+            TypeError: if the data is malformed.
+
+        """
+        base_url = data.get("base_url")
+        cookies = data.get("cookies")
+        authenticated_at = data.get("authenticated_at")
+        if not isinstance(base_url, str) or not isinstance(authenticated_at, str):
+            raise TypeError("Invalid session state")
+        if not isinstance(cookies, dict) or not all(
+            isinstance(k, str) and isinstance(v, str) for k, v in cookies.items()
+        ):
+            raise TypeError("Invalid session cookies")
+        when = datetime.fromisoformat(authenticated_at)
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=UTC)
+        return cls(base_url=base_url, cookies=dict(cookies), authenticated_at=when)
