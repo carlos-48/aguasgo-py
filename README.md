@@ -102,7 +102,11 @@ tested with a real account.
 - `Invoice.amount_eur` is the invoice total (fixed fees and taxes included; the
   list does not break it down). `Invoice.billing_period` uses the same format as
   `BilledReading.period` (`2026/6`), so an invoice can be matched with the billed
-  m³ of its period. The site serves the last six years of invoices.
+  m³ of its period; it is `None` when the concept does not state a period in a
+  recognized format (`2026 6º Bimestre`, `2027 1º Trimestre`…) or is not a
+  consumption invoice (`ALTA`). Billing frequency depends on the company
+  (monthly, bimonthly, quarterly); match by date in that case. The site serves
+  the last six years of invoices.
 
 ### Errors
 
