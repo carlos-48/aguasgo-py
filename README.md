@@ -66,9 +66,29 @@ When the session is no longer valid every call raises
 ### Sites
 
 Accounts belong to one site: use the website where you log in. `aguasgo sites`
-lists the known ones (Emivasa for the city of València, Aguas de Valencia,
-Egevasa, Aigües de Sagunt, …). Any other site of the platform can be used by
-passing its base URL.
+lists the known ones. Any other site of the platform can be used by passing its
+base URL.
+
+| Site id | Company | Website |
+| --- | --- | --- |
+| `emivasa` | Emivasa (city of València) | https://www.emivasa.es |
+| `aguas_valencia` | Aguas de Valencia | https://www.aguasdevalencia.es |
+| `egevasa` | Egevasa | https://www.egevasa.es |
+| `aigues_sagunt` | Aigües de Sagunt (Sagunto) | https://www.aiguesdesagunt.es |
+| `aguas_chiva` | Aguas de Chiva | https://www.aguasdechiva.es |
+| `aguas_altea` | Aigües d'Altea | https://www.aguasdealtea.es |
+| `aigues_ondara` | Aigües d'Ondara | https://aiguesondara.globalomnium.com |
+| `aigues_morella` | Aigües de Morella | https://www.aiguesdemorella.es |
+| `aigues_tortosa` | Aigües de Tortosa | https://www.aiguesdetortosa.cat |
+| `aigues_catalunya` | Aigües de Catalunya | https://www.xn--aiges-mva.cat |
+| `aigues_malgrat` | Aigües Malgrat (Malgrat de Mar) | https://www.aiguesmalgrat.cat |
+| `aigues_altafulla` | Aigües d'Altafulla | https://www.aiguesaltafulla.cat |
+| `sastesa` | Sastesa | https://www.sastesa.es |
+| `global_omnium` | Global Omnium | https://www.globalomnium.com |
+| `global_omnium_inversiones` | Global Omnium Inversiones | https://www.globalomniuminversiones.com |
+
+All of them expose the same two-step login (checked); only Emivasa has been
+tested with a real account.
 
 ### Data notes
 

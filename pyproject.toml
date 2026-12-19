@@ -11,7 +11,11 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "carlos-48", email = "karloselmaster@gmail.com" }]
 requires-python = ">=3.13"
-keywords = ["global omnium", "emivasa", "aguas de valencia", "water", "home assistant", "asyncio"]
+keywords = [
+    "global omnium", "emivasa", "aguas de valencia", "egevasa", "aigues de sagunt",
+    "aguas de chiva", "aigues de catalunya", "aigues de tortosa", "sastesa",
+    "oficina virtual", "water meter", "water", "home assistant", "asyncio",
+]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Framework :: AsyncIO",
