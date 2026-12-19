@@ -68,6 +68,22 @@ class BilledReading:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class Invoice:
+    """An invoice issued for the contract (amount including taxes and fixed fees)."""
+
+    number: str = field(repr=False)
+    concept: str
+    """Description as shown by the site, e.g. ``2026 6º Bimestre`` or ``ALTA``."""
+    billing_period: str | None
+    """Billing period in the format of ``BilledReading.period`` (``2026/6``), if any."""
+    issued_on: date
+    amount_eur: float
+    """Total amount in euros."""
+    status: str
+    """Payment status as shown by the site, e.g. ``Pagado``."""
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class OtpChallenge:
     """Pending second login step; pass it to ``AguasGoClient.verify_otp``.
 

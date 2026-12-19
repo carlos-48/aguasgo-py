@@ -88,6 +88,7 @@ class FakeOffice:
         app.router.add_post(secure + "action_getDatosLecturaHorariaEntreFechas", self.hourly)
         app.router.add_post(secure + "action_getHistorialLecturasWmtM", self.daily)
         app.router.add_post(secure + "action_getLecturasFacturadasAbonado", self.billed)
+        app.router.add_post(secure + "action_obtenerFacturasAbonadoEntreFechas", self.invoices)
         return app
 
     @web.middleware
@@ -337,3 +338,36 @@ class FakeOffice:
             }
         ]
         return web.json_response({"result": True, "data": {}, "table": rows})
+
+    async def invoices(self, request: web.Request) -> web.Response:
+        if not self._authenticated(request):
+            return self._not_authenticated()
+        start, end = self._range(await request.post())
+        self.windows.append(("invoices", start, end))
+        today = datetime.now(TZ).date()
+        if start < today - timedelta(days=6 * 366):
+            return web.json_response(
+                {"result": False, "errors": ["La fecha de inicio debe ser posterior a hace 6 años"]}
+            )
+
+        def row(concept: str, issued: date, amount: str) -> dict[str, Any]:
+            return {
+                "NFactura": f"FAKE{issued:%Y%m%d}",
+                "Periodo": concept,
+                "Fecha": net_date(datetime.combine(issued, datetime.min.time(), TZ)),
+                "FechaString": f"<span style='display:none'>{issued:%Y%m%d}</span>",
+                "Importe": f"<span style='display:none'>000077</span>{amount} &euro;",
+                "Estado": "<i class='fa fa-check-circle'></i> Pagada",
+                "URL": "<a href='/VirtualOffice/Secure/x'>Ver</a>",
+                "Direccion": "CALLE FALSA 1",
+                "Nia": "1",
+            }
+
+        rows = [
+            row("2026  6º Bimestre", end, "77,42"),
+            row("ALTA", end - timedelta(days=200), "1.084,86"),
+            row("2026  5º Bimestre", end - timedelta(days=60), "78,65"),
+        ]
+        return web.json_response(
+            {"result": True, "data": rows, "deudaPendiente": "", "hayPendientes": False}
+        )

@@ -25,6 +25,7 @@ from .models import (
     DailyReading,
     HourlyConsumption,
     HourlyReading,
+    Invoice,
     OtpChallenge,
     SessionState,
 )
@@ -55,6 +56,7 @@ __all__ = [
     "DailyReading",
     "HourlyConsumption",
     "HourlyReading",
+    "Invoice",
     "OtpChallenge",
     "SessionState",
     "Site",

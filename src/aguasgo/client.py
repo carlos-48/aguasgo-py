@@ -26,6 +26,8 @@ from .const import (
     DEFAULT_WINDOW_DELAY,
     HOURLY_MAX_WINDOW_DAYS,
     HOURLY_PATH,
+    INVOICES_MAX_LOOKBACK_YEARS,
+    INVOICES_PATH,
     LOCAL_TZ,
     LOGIN_PAGE_PATH,
     LOGIN_PATH,
@@ -49,6 +51,7 @@ from .models import (
     DailyReading,
     HourlyConsumption,
     HourlyReading,
+    Invoice,
     OtpChallenge,
     SessionState,
 )
@@ -58,6 +61,7 @@ from .parsers import (
     parse_contracts,
     parse_daily,
     parse_hourly,
+    parse_invoices,
     parse_login_page,
 )
 from .sites import Site, normalize_base_url
@@ -109,6 +113,13 @@ def date_windows(start: date, end: date, max_days: int) -> list[tuple[date, date
 
 def _today() -> date:
     return datetime.now(LOCAL_TZ).date()
+
+
+def _years_ago(day: date, years: int) -> date:
+    try:
+        return day.replace(year=day.year - years)
+    except ValueError:  # 29 February
+        return day.replace(year=day.year - years, day=28)
 
 
 class AguasGoClient:
@@ -407,6 +418,24 @@ class AguasGoClient:
         )
         merged = {(r.read_on, r.period): r for result in results for r in result}
         return [merged[key] for key in sorted(merged)]
+
+    async def get_invoices(self, start: date, end: date) -> list[Invoice]:
+        """Return the invoices issued between two local dates (inclusive), oldest first.
+
+        The site only serves the last six years; older starts are clamped. The
+        amounts are invoice totals (taxes and fixed fees included).
+        """
+        start = max(start, _years_ago(_today(), INVOICES_MAX_LOOKBACK_YEARS) + timedelta(days=1))
+        if start > end:
+            return []
+        if end > _today():
+            raise ValueError("end must not be in the future")
+        return parse_invoices(
+            await self._secure_post(
+                INVOICES_PATH,
+                {"start": start.strftime(DATE_FORMAT), "end": end.strftime(DATE_FORMAT)},
+            )
+        )
 
     async def _windowed[T](
         self,

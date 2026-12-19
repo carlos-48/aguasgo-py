@@ -74,6 +74,11 @@ async def test_full_flow(
     assert await _main(*args, "billed") == 0
     assert json.loads(capsys.readouterr().out)[0]["period"] == "2026/6"
 
+    assert await _main(*args, "invoices") == 0
+    invoices = json.loads(capsys.readouterr().out)
+    assert [i["billing_period"] for i in invoices] == [None, "2026/5", "2026/6"]
+    assert invoices[-1]["amount_eur"] == 77.42
+
     for session in office.sessions.values():
         session.authenticated = False
     assert await _main(*args, "contracts") == 1

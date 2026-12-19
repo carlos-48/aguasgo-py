@@ -19,6 +19,7 @@ from aguasgo.parsers import (
     parse_contracts,
     parse_daily,
     parse_hourly,
+    parse_invoices,
     parse_local_date,
     parse_login_page,
     parse_net_date,
@@ -181,3 +182,59 @@ def test_envelope_errors() -> None:
     with pytest.raises(AguasGoApiError, match="row"):
         parse_billed({"result": True, "table": ["x"]})
     assert parse_daily({"result": True, "table": None}) == []
+
+
+def test_parse_invoices() -> None:
+    payload = {
+        "result": True,
+        "data": [
+            {
+                "NFactura": "X1",
+                "Periodo": "2026  6º Bimestre",
+                "Fecha": "/Date(1793746800000)/",
+                "Importe": "<span style='display:none'>000077</span>77,42 €",
+                "Estado": "<i class='fa fa-check-circle'></i> Pagada",
+            },
+            {
+                "NFactura": "X0",
+                "Periodo": "ALTA",
+                "Fecha": "/Date(1623189600000)/",
+                "Importe": '<SPAN style="display: none">001085</SPAN>1.084,86 &euro;',
+                "Estado": "Pendiente",
+            },
+            {
+                "NFactura": "X2",
+                "Periodo": "2027 1ª Trimestre",
+                "Fecha": "/Date(1798758000000)/",
+                "Importe": "12,00 €",
+                "Estado": None,
+            },
+        ],
+    }
+    invoices = parse_invoices(payload)
+    assert [i.number for i in invoices] == ["X0", "X1", "X2"]
+    assert invoices[0].billing_period is None
+    assert invoices[0].amount_eur == pytest.approx(1084.86)
+    assert invoices[0].issued_on == date(2021, 6, 9)
+    assert invoices[1].concept == "2026 6º Bimestre"
+    assert invoices[1].billing_period == "2026/6"
+    assert invoices[1].amount_eur == pytest.approx(77.42)
+    assert invoices[1].issued_on == date(2026, 11, 4)
+    assert invoices[1].status == "Pagada"
+    assert invoices[2].billing_period == "2027/1"
+    assert invoices[2].status == ""
+
+
+def test_parse_invoices_envelope() -> None:
+    assert parse_invoices({"result": False, "errors": None}) == []
+    assert parse_invoices({"result": True, "data": None}) == []
+    with pytest.raises(AguasGoRequestError, match="malo"):
+        parse_invoices({"result": False, "errors": ["malo"]})
+    with pytest.raises(AguasGoApiError, match="list"):
+        parse_invoices({"result": True, "data": {}})
+    with pytest.raises(AguasGoApiError, match="invoice"):
+        parse_invoices({"result": True, "data": ["x"]})
+    with pytest.raises(AguasGoApiError, match="number"):
+        parse_invoices(
+            {"result": True, "data": [{"Fecha": "/Date(0)/", "Importe": "n/a", "Periodo": ""}]}
+        )

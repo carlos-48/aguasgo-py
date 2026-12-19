@@ -7,6 +7,15 @@ Versions use calendar versioning `YEAR.MONTH.PATCH` (for example `2026.12.0`,
 then `2026.12.1` for later fixes in the same month). The first release of each
 month starts again at `.0`.
 
+## [2026.12.1] - 2026-12-19
+
+### Added
+
+- `AguasGoClient.get_invoices()` and the `Invoice` model: invoice totals in
+  euros, billing period (matching `BilledReading.period`), issue date and status.
+- `aguasgo invoices` command.
+- Search keywords for every company of the group.
+
 ## [2026.12.0] - 2026-12-19
 
 ### Added
@@ -18,4 +27,5 @@ month starts again at `.0`.
 - Known sites of the Global Omnium group.
 - `aguasgo` command line tool.
 
+[2026.12.1]: https://github.com/carlos-48/aguasgo-py/releases/tag/v2026.12.1
 [2026.12.0]: https://github.com/carlos-48/aguasgo-py/releases/tag/v2026.12.0

@@ -74,8 +74,13 @@ def _build_parser() -> argparse.ArgumentParser:
     login = sub.add_parser("login", help="log in (asks for the e-mailed code)")
     login.add_argument("--site", required=True, help="site id (see 'sites') or base URL")
     sub.add_parser("contracts", help="list contracts")
-    for name in ("hourly", "daily", "billed"):
-        cmd = sub.add_parser(name, help=f"{name} readings")
+    for name, text in (
+        ("hourly", "hourly consumption"),
+        ("daily", "daily readings"),
+        ("billed", "billed readings"),
+        ("invoices", "invoices (amounts in euros)"),
+    ):
+        cmd = sub.add_parser(name, help=text)
         cmd.add_argument("--start", type=_parse_date, help="first day (YYYY-MM-DD)")
         cmd.add_argument("--end", type=_parse_date, help="last day (YYYY-MM-DD)")
     sub.add_parser("logout", help="close the session")
@@ -120,6 +125,8 @@ async def _run(args: argparse.Namespace) -> None:
                 _dump(await client.get_hourly_consumption(start, end))
             elif args.command == "daily":
                 _dump(await client.get_daily_readings(start, end))
+            elif args.command == "invoices":
+                _dump(await client.get_invoices(args.start or end - timedelta(days=365), end))
             else:
                 _dump(await client.get_billed_readings(start, end))
         if client.is_authenticated:

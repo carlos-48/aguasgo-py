@@ -18,6 +18,7 @@ water consumption published by your smart meter. It is the library behind the
 - Two-step login (password + 6-digit code sent by e-mail).
 - Exportable session, so the code is only needed when the session expires.
 - Hourly consumption (litres), daily smart-meter readings and billed readings (m³).
+- Invoices (total amount in euros, billing period and payment status).
 - Any past date range: long ranges are split into the windows the site accepts.
 - Fully typed (`py.typed`), `asyncio`/`aiohttp` based, no blocking I/O.
 - Read-only: it never changes anything on your account.
@@ -98,6 +99,10 @@ tested with a real account.
   24 hours (or more) may be missing.
 - `HourlyConsumption.alarms` contains notices from the site such as continuous
   night-time consumption (possible leak).
+- `Invoice.amount_eur` is the invoice total (fixed fees and taxes included; the
+  list does not break it down). `Invoice.billing_period` uses the same format as
+  `BilledReading.period` (`2026/6`), so an invoice can be matched with the billed
+  m³ of its period. The site serves the last six years of invoices.
 
 ### Errors
 
@@ -128,6 +133,7 @@ aguasgo contracts
 aguasgo hourly --start 2026-07-01 --end 2026-07-14
 aguasgo daily --start 2026-06-01 --end 2026-06-30
 aguasgo billed --start 2024-01-01
+aguasgo invoices --start 2025-01-01
 aguasgo logout
 ```
 

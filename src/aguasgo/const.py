@@ -29,6 +29,7 @@ SELECT_CONTRACT_PATH: Final = "/VirtualOffice/Secure/action_setSuministroActivo"
 HOURLY_PATH: Final = "/VirtualOffice/Secure/action_getDatosLecturaHorariaEntreFechas"
 DAILY_PATH: Final = "/VirtualOffice/Secure/action_getHistorialLecturasWmtM"
 BILLED_PATH: Final = "/VirtualOffice/Secure/action_getLecturasFacturadasAbonado"
+INVOICES_PATH: Final = "/VirtualOffice/Secure/action_obtenerFacturasAbonadoEntreFechas"
 
 LOGIN_USE_OTP: Final = "INICIASESION_OTP"
 """Login mode advertised by the login page when a one-time code is required."""
@@ -51,6 +52,9 @@ BILLED_MAX_WINDOW_DAYS: Final = 1095
 
 BILLED_MAX_LOOKBACK_DAYS: Final = 5 * 365
 """The site rejects billed-readings requests starting more than five years ago."""
+
+INVOICES_MAX_LOOKBACK_YEARS: Final = 6
+"""The site rejects invoice requests starting more than six years ago."""
 
 DATE_FORMAT: Final = "%d/%m/%Y"
 """Date format used by the virtual office forms and responses."""

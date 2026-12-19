@@ -345,6 +345,25 @@ async def test_daily_and_billed(logged_client: AguasGoClient, office: FakeOffice
     assert len(office.calls) == calls
 
 
+async def test_invoices(logged_client: AguasGoClient, office: FakeOffice) -> None:
+    invoices = await logged_client.get_invoices(date(2010, 1, 1), today())
+    windows = [(s, e) for kind, s, e in office.windows if kind == "invoices"]
+    assert len(windows) == 1
+    assert windows[0][0] > today() - timedelta(days=6 * 366)
+    assert windows[0][1] == today()
+    assert [i.concept for i in invoices] == ["ALTA", "2026 5º Bimestre", "2026 6º Bimestre"]
+    assert [i.billing_period for i in invoices] == [None, "2026/5", "2026/6"]
+    assert [i.amount_eur for i in invoices] == [1084.86, 78.65, 77.42]
+    assert invoices[-1].issued_on == today()
+    assert invoices[-1].status == "Pagada"
+    assert "FAKE" not in repr(invoices[-1])
+    calls = len(office.calls)
+    assert await logged_client.get_invoices(date(2010, 1, 1), date(2011, 1, 1)) == []
+    assert len(office.calls) == calls
+    with pytest.raises(ValueError, match="future"):
+        await logged_client.get_invoices(today(), today() + timedelta(days=1))
+
+
 # transport errors -----------------------------------------------------------------------
 
 
@@ -463,3 +482,8 @@ async def test_cookie_updates(aiohttp_server: ServerFactory, http: aiohttp.Clien
     cookies: dict[str, Any] = client.export_session().cookies
     assert cookies == {"keep": "1", "new": "1", "bad": "y"}
     assert seen == ["gone=1; old=1; keep=1"]
+
+
+def test_years_ago_leap_day() -> None:
+    assert client_module._years_ago(date(2028, 2, 29), 6) == date(2022, 2, 28)
+    assert client_module._years_ago(date(2026, 12, 19), 6) == date(2020, 12, 19)

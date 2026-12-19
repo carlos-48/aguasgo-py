@@ -21,7 +21,14 @@ from .exceptions import (
     AguasGoRequestError,
     AguasGoTermsAcceptanceRequiredError,
 )
-from .models import BilledReading, Contract, DailyReading, HourlyConsumption, HourlyReading
+from .models import (
+    BilledReading,
+    Contract,
+    DailyReading,
+    HourlyConsumption,
+    HourlyReading,
+    Invoice,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -30,6 +37,11 @@ _TAG_RE: Final = re.compile(r"<input\b[^>]*\bid=\"signin-form--hidden\"[^>]*>", 
 _LOGIN_BUTTON_RE: Final = re.compile(r"<input\b[^>]*\bid=\"iniciarBTN\"[^>]*>", re.IGNORECASE)
 _ATTR_RE: Final = re.compile(r"([\w-]+)=\"([^\"]*)\"")
 _CONTRACT_CODE_RE: Final = re.compile(r"(?:Editar|Desasociar)\('([^']+)'\)")
+_HIDDEN_SPAN_RE: Final = re.compile(
+    r"<span\b[^>]*display\s*:\s*none[^>]*>.*?</span>", re.IGNORECASE | re.DOTALL
+)
+_ANY_TAG_RE: Final = re.compile(r"<[^>]+>")
+_INVOICE_PERIOD_RE: Final = re.compile(r"^(\d{4})\s+(\d{1,2})\s*[ºª°o]")
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -298,3 +310,49 @@ def parse_billed(payload: object) -> list[BilledReading]:
         )
         for row in _rows(payload)
     ]
+
+
+def _visible_text(value: object) -> str:
+    """Return the visible text of an HTML cell (hidden sort keys removed)."""
+    text = _ANY_TAG_RE.sub("", _HIDDEN_SPAN_RE.sub("", _as_str(value)))
+    return " ".join(html.unescape(text).split())
+
+
+def parse_invoices(payload: object) -> list[Invoice]:
+    """Parse the invoice list answer.
+
+    Raises:
+        AguasGoRequestError: the site reported a failure.
+        AguasGoApiError: the answer is malformed.
+
+    """
+    body = _as_dict(payload, "response")
+    if body.get("result") is not True:
+        raw = body.get("errors")
+        messages = [m for m in raw if isinstance(m, str) and m] if isinstance(raw, list) else []
+        if messages:
+            raise AguasGoRequestError(messages)
+        return []
+    data = body.get("data")
+    if data is None:
+        return []
+    if not isinstance(data, list):
+        raise AguasGoApiError("Unexpected invoices: expected a list")
+    invoices: list[Invoice] = []
+    for item in data:
+        row = _as_dict(item, "invoice")
+        concept = " ".join(_as_str(row.get("Periodo")).split())
+        match = _INVOICE_PERIOD_RE.match(concept)
+        amount = _visible_text(row.get("Importe")).replace("€", "").strip()
+        invoices.append(
+            Invoice(
+                number=_as_str(row.get("NFactura")).strip(),
+                concept=concept,
+                billing_period=f"{match.group(1)}/{int(match.group(2))}" if match else None,
+                issued_on=parse_net_date(row.get("Fecha")).astimezone(LOCAL_TZ).date(),
+                amount_eur=parse_number(amount),
+                status=_visible_text(row.get("Estado")),
+            )
+        )
+    invoices.sort(key=lambda invoice: (invoice.issued_on, invoice.number))
+    return invoices
