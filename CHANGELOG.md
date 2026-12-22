@@ -7,6 +7,12 @@ Versions use calendar versioning `YEAR.MONTH.PATCH` (for example `2026.12.0`,
 then `2026.12.1` for later fixes in the same month). The first release of each
 month starts again at `.0`.
 
+## [2026.12.2] - 2026-12-22
+
+### Added
+
+- `AguasGoAppClient`: asynchronous client for the Global Omnium mobile app API (`mobileapp-a.globalomnium.com`), featuring RSA credential encryption, device fingerprinting, OTP verification, and automatic session renewal via `CompruebaRefresco` (avoiding daily re-authentications).
+
 ## [2026.12.1] - 2026-12-19
 
 ### Added

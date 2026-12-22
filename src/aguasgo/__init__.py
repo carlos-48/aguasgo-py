@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from importlib.metadata import PackageNotFoundError, version
 
+from .app_client import AguasGoAppClient
 from .client import AguasGoClient, date_windows
 from .exceptions import (
     AguasGoApiError,
@@ -39,6 +40,7 @@ except PackageNotFoundError:  # pragma: no cover - only when running from a sour
 __all__ = [
     "SITES",
     "AguasGoApiError",
+    "AguasGoAppClient",
     "AguasGoAuthError",
     "AguasGoBlockedError",
     "AguasGoClient",
