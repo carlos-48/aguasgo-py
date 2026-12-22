@@ -31,6 +31,58 @@ pip install aguasgo-py
 
 ## Usage
 
+Two clients are available:
+
+- `AguasGoAppClient` (recommended): the API of the official mobile app. Login
+  needs only e-mail and password, and the client logs in again by itself when
+  its short-lived token expires.
+- `AguasGoClient`: the virtual office website. Every login needs a code sent by
+  e-mail, and the website ends all sessions when it restarts (about once a day).
+
+### Mobile app API
+
+```python
+import asyncio
+from datetime import date
+
+from aguasgo import AguasGoAppClient
+
+
+async def main() -> None:
+    async with AguasGoAppClient("01") as probe:  # any site code works for the town list
+        towns = await probe.get_towns()  # public: pick the user's town
+    town = next(t for t in towns if t.name == "VALÈNCIA")
+
+    async with AguasGoAppClient(
+        town.site_code,
+        device_id="keep-this-stable",  # store it and reuse it across runs
+        contract_reference="12345678/001",  # optional
+    ) as client:
+        await client.login("me@example.com", "password")
+        await client.verify_contract("12345678/001")  # optional check
+        contract = (await client.get_contracts())[0]
+        hourly = await client.get_hourly_consumption(date(2026, 7, 1), date(2026, 7, 31))
+        for reading in hourly.readings:
+            print(reading.start, reading.consumption_liters)
+
+
+asyncio.run(main())
+```
+
+Notes on the app API:
+
+- Only the contract currently selected in the account is returned.
+- The contract reference comes encrypted; give it to the client (the user sees
+  it in the app, the website or an invoice) to use it as identifier, otherwise
+  a stable synthetic reference based on the supply is used.
+- Hourly data is requested one day at a time; the meter index and invoice
+  numbers are not available.
+- Invoices cover about the last three years.
+- If the API ever asks for an e-mailed code, `login()` raises
+  `AguasGoVerificationRequiredError`.
+
+### Virtual office website
+
 ```python
 import asyncio
 from datetime import date

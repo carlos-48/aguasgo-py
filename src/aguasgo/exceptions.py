@@ -52,5 +52,13 @@ class AguasGoInvalidOtpError(AguasGoAuthError):
     """The one-time verification code is malformed, wrong or expired."""
 
 
+class AguasGoVerificationRequiredError(AguasGoAuthError):
+    """The app API asked for an e-mailed verification code (not supported yet)."""
+
+
+class AguasGoContractNotFoundError(AguasGoError):
+    """The contract reference does not belong to the account (or does not exist)."""
+
+
 class AguasGoSessionExpiredError(AguasGoAuthError):
     """The session is missing or expired; a new login (with OTP) is required."""

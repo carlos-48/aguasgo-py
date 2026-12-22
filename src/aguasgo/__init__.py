@@ -11,6 +11,7 @@ from .exceptions import (
     AguasGoAuthError,
     AguasGoBlockedError,
     AguasGoConnectionError,
+    AguasGoContractNotFoundError,
     AguasGoError,
     AguasGoInvalidCredentialsError,
     AguasGoInvalidOtpError,
@@ -19,6 +20,7 @@ from .exceptions import (
     AguasGoServiceUnavailableError,
     AguasGoSessionExpiredError,
     AguasGoTermsAcceptanceRequiredError,
+    AguasGoVerificationRequiredError,
 )
 from .models import (
     BilledReading,
@@ -29,6 +31,7 @@ from .models import (
     Invoice,
     OtpChallenge,
     SessionState,
+    Town,
 )
 from .sites import SITES, Site, get_site
 
@@ -45,6 +48,7 @@ __all__ = [
     "AguasGoBlockedError",
     "AguasGoClient",
     "AguasGoConnectionError",
+    "AguasGoContractNotFoundError",
     "AguasGoError",
     "AguasGoInvalidCredentialsError",
     "AguasGoInvalidOtpError",
@@ -53,6 +57,7 @@ __all__ = [
     "AguasGoServiceUnavailableError",
     "AguasGoSessionExpiredError",
     "AguasGoTermsAcceptanceRequiredError",
+    "AguasGoVerificationRequiredError",
     "BilledReading",
     "Contract",
     "DailyReading",
@@ -62,6 +67,7 @@ __all__ = [
     "OtpChallenge",
     "SessionState",
     "Site",
+    "Town",
     "__version__",
     "date_windows",
     "get_site",

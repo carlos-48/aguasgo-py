@@ -28,8 +28,8 @@ class HourlyReading:
     """Start of the hour (timezone-aware, UTC)."""
     consumption_liters: float
     """Litres consumed between ``start`` and ``start + 1 h``."""
-    meter_reading_m3: float
-    """Meter index at ``start`` in cubic metres."""
+    meter_reading_m3: float | None = None
+    """Meter index at ``start`` in cubic metres (the app API does not report it)."""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -62,9 +62,21 @@ class BilledReading:
     period: str
     """Billing period as reported by the site, e.g. ``2026/6``."""
     consumption_m3: float
-    meter_reading_m3: float
+    meter_reading_m3: float | None
+    """Meter index at ``read_on`` (``None`` when the app API is used)."""
     reading_type: str
     remarks: str | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Town:
+    """A town served through the mobile app API, with the codes used to log in."""
+
+    name: str
+    town_code: str
+    """Municipality code (``codPoblacion``)."""
+    site_code: str
+    """Company site code (``codSitePropio``), e.g. ``01`` for Emivasa (València)."""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

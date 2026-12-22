@@ -11,13 +11,24 @@ month starts again at `.0`.
 
 ### Added
 
-- `AguasGoAppClient.export_session()` and `import_session()` for persisting app session tokens across restarts.
+- `AguasGoAppClient`: client for the API used by the official mobile app. It
+  logs in with e-mail and password only (no e-mailed code so far) and logs in
+  again by itself when the short-lived access token expires, so sessions no
+  longer end when the website restarts.
+- Optional contract reference: `verify_contract()` checks it against the
+  account; without it a stable synthetic reference is used.
+- `get_towns()` (public town list) and the `Town` model: the town selects the
+  company codes used to log in.
+- Hourly data from the app keeps the repeated hour when clocks go back (the
+  website drops it) and is published sooner.
+- `AguasGoVerificationRequiredError` and `AguasGoContractNotFoundError`.
 
-## [2026.12.2] - 2026-12-22
+### Changed
 
-### Added
+- `HourlyReading.meter_reading_m3` and `BilledReading.meter_reading_m3` are
+  optional: the app API does not report the meter index.
 
-- `AguasGoAppClient`: asynchronous client for the Global Omnium mobile app API (`mobileapp-a.globalomnium.com`), featuring RSA credential encryption, device fingerprinting, OTP verification, and automatic session renewal via `CompruebaRefresco` (avoiding daily re-authentications).
+Version 2026.12.2 was tagged by mistake and never published.
 
 ## [2026.12.1] - 2026-12-19
 
