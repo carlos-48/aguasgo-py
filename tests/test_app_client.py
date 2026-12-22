@@ -71,6 +71,12 @@ async def test_app_client_login_refresh_and_methods(aiohttp_client: Any) -> None
         ref = await go.refresh("fake")
         assert ref["tokenAcceso"] == "new.fake.access.token"
 
+        sess = go.export_session()
+        go2 = AguasGoAppClient(session=client.session)
+        go2.import_session(sess)
+        assert go2._access_token == "new.fake.access.token"
+        await go2.close()
+
         supplies = await go.get_supplies()
         assert supplies["suministros"][0]["idContrato"] == "123"
 

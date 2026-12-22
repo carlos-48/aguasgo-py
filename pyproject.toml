@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aguasgo-py"
-version = "2026.12.2"
+version = "2026.12.3"
 description = "Async Python client for the Global Omnium virtual office (water consumption)."
 readme = "README.md"
 license = "MIT"

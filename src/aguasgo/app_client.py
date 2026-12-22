@@ -171,6 +171,24 @@ class AguasGoAppClient:
             raise AguasGoApiError(f"App API server error {response.status}")
         return response
 
+    def export_session(self) -> dict[str, Any]:
+        """Export session tokens and device state for persistence."""
+        return {
+            "access_token": self._access_token,
+            "refresh_token": self._refresh_token,
+            "uuid": self._uuid,
+            "model": self._model,
+        }
+
+    def import_session(self, data: dict[str, Any]) -> None:
+        """Import session tokens and device state."""
+        self._access_token = data.get("access_token")
+        self._refresh_token = data.get("refresh_token")
+        if uuid := data.get("uuid"):
+            self._uuid = uuid
+        if model := data.get("model"):
+            self._model = model
+
     async def login_back(
         self, username: str, password: str, business_code: str = "1200", site_code: str = "01"
     ) -> dict[str, Any]:

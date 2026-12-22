@@ -7,6 +7,12 @@ Versions use calendar versioning `YEAR.MONTH.PATCH` (for example `2026.12.0`,
 then `2026.12.1` for later fixes in the same month). The first release of each
 month starts again at `.0`.
 
+## [2026.12.3] - 2026-12-22
+
+### Added
+
+- `AguasGoAppClient.export_session()` and `import_session()` for persisting app session tokens across restarts.
+
 ## [2026.12.2] - 2026-12-22
 
 ### Added
