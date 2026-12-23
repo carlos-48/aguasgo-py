@@ -125,7 +125,9 @@ base URL.
 | Site id | Company | Website |
 | --- | --- | --- |
 | `emivasa` | Emivasa (city of València) | https://www.emivasa.es |
+| `aguas_teruel` | Aguas de Teruel | https://www.aguasdeteruel.es |
 | `aguas_valencia` | Aguas de Valencia | https://www.aguasdevalencia.es |
+| `campillo_altobuey` | Campillo de Altobuey | https://campillodealtobuey.globalomnium.com |
 | `egevasa` | Egevasa | https://www.egevasa.es |
 | `aigues_sagunt` | Aigües de Sagunt (Sagunto) | https://www.aiguesdesagunt.es |
 | `aguas_chiva` | Aguas de Chiva | https://www.aguasdechiva.es |

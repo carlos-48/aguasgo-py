@@ -9,7 +9,7 @@ resolution-markers = [
 
 [[package]]
 name = "aguasgo-py"
-version = "2026.12.3"
+version = "2026.12.4"
 source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },

@@ -7,6 +7,13 @@ Versions use calendar versioning `YEAR.MONTH.PATCH` (for example `2026.12.0`,
 then `2026.12.1` for later fixes in the same month). The first release of each
 month starts again at `.0`.
 
+## [2026.12.4] - 2026-12-23
+
+### Added
+
+- Websites of Aguas de Teruel and Campillo de Altobuey: every town of the app
+  now has its website.
+
 ## [2026.12.3] - 2026-12-22
 
 ### Added

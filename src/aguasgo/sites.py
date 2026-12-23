@@ -25,6 +25,7 @@ class Site:
 SITES: Final[tuple[Site, ...]] = (
     Site(id="aguas_altea", name="Aigües d'Altea", url="https://www.aguasdealtea.es"),
     Site(id="aguas_chiva", name="Aguas de Chiva", url="https://www.aguasdechiva.es"),
+    Site(id="aguas_teruel", name="Aguas de Teruel", url="https://www.aguasdeteruel.es"),
     Site(id="aguas_valencia", name="Aguas de Valencia", url="https://www.aguasdevalencia.es"),
     Site(id="aigues_altafulla", name="Aigües d'Altafulla", url="https://www.aiguesaltafulla.cat"),
     Site(id="aigues_catalunya", name="Aigües de Catalunya", url="https://www.xn--aiges-mva.cat"),
@@ -33,6 +34,11 @@ SITES: Final[tuple[Site, ...]] = (
     Site(id="aigues_ondara", name="Aigües d'Ondara", url="https://aiguesondara.globalomnium.com"),
     Site(id="aigues_sagunt", name="Aigües de Sagunt", url="https://www.aiguesdesagunt.es"),
     Site(id="aigues_tortosa", name="Aigües de Tortosa", url="https://www.aiguesdetortosa.cat"),
+    Site(
+        id="campillo_altobuey",
+        name="Campillo de Altobuey",
+        url="https://campillodealtobuey.globalomnium.com",
+    ),
     Site(id="egevasa", name="Egevasa", url="https://www.egevasa.es"),
     Site(id="emivasa", name="Emivasa (València)", url="https://www.emivasa.es"),
     Site(id="global_omnium", name="Global Omnium", url="https://www.globalomnium.com"),
