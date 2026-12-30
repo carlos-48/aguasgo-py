@@ -41,7 +41,15 @@ from .exceptions import (
     AguasGoSessionExpiredError,
     AguasGoVerificationRequiredError,
 )
-from .models import BilledReading, Contract, HourlyConsumption, HourlyReading, Invoice, Town
+from .models import (
+    BilledReading,
+    Contract,
+    CurrentPeriod,
+    HourlyConsumption,
+    HourlyReading,
+    Invoice,
+    Town,
+)
 
 if TYPE_CHECKING:
     from types import TracebackType
@@ -261,6 +269,7 @@ def parse_invoices(payload: object) -> list[Invoice]:
         concept = " ".join(str(row.get("queFactura") or "").split())
         match = _PERIOD_RE.match(concept)
         status = row.get("estado")
+        payable = row.get("cobrable")
         invoices.append(
             Invoice(
                 number="",
@@ -269,10 +278,47 @@ def parse_invoices(payload: object) -> list[Invoice]:
                 issued_on=_local_date(row.get("fecha"), "invoice date"),
                 amount_eur=_number(row.get("precio"), "invoice amount"),
                 status=str(status.get("descripcion") or "") if isinstance(status, dict) else "",
+                payable=payable if isinstance(payable, bool) else None,
             )
         )
     invoices.sort(key=lambda invoice: invoice.issued_on)
     return invoices
+
+
+def parse_current_period(payload: object) -> CurrentPeriod | None:
+    """Parse the summary of the period without an invoice (``DameDatosHome``).
+
+    The app hides some figures depending on the company or the contract, and
+    writes unknown dates as year 1. Returns ``None`` if there is no period.
+    """
+    body = _as_dict(payload, "summary")
+
+    def day(key: str) -> date | None:
+        if body.get(key) is None:
+            return None
+        value = _local_date(body[key], key)
+        return value if value.year > 1 else None
+
+    def amount(key: str, shown: str) -> float | None:
+        if body.get(key) is None or body.get(shown) is False:
+            return None
+        return _number(body[key], key)
+
+    start, end = day("fechaInicio"), day("fechaFin")
+    if start is None or end is None:
+        return None
+    consumption = amount("totalConsumo", "mostrarConsumoMetros")
+    if consumption is not None and str(body.get("medida", "m3")).lower() == "l":
+        consumption /= 1000
+    return CurrentPeriod(
+        start=start,
+        end=end,
+        consumption_m3=consumption,
+        cost_eur=amount("totalGasto", "mostrarConsumoEuros"),
+        next_reading_on=day("fechaProximaLectura"),
+        next_invoice_on=day("fechaProximaFactura"),
+        estimated=body.get("consumoEstimado") is True,
+    )
 
 
 class AguasGoAppClient:
@@ -506,6 +552,10 @@ class AguasGoAppClient:
         """Return the invoices issued in ``start..end`` (the app keeps about three years)."""
         data = await self._authorized("POST", "v1/Factura/DameFacturas", {"limite": 200})
         return [i for i in parse_invoices(data) if start <= i.issued_on <= end]
+
+    async def get_current_period(self) -> CurrentPeriod | None:
+        """Return the summary of the billing period that has no invoice yet."""
+        return parse_current_period(await self._authorized("GET", "v1/Home/DameDatosHome"))
 
     # HTTP ---------------------------------------------------------------------------
 

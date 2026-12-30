@@ -74,6 +74,7 @@ class FakeApp:
         )
         app.router.add_get(f"{base}/Lectura/LecturasFacturadas", self.private(self.billed))
         app.router.add_post(f"{base}/Factura/DameFacturas", self.private(self.invoices))
+        app.router.add_get(f"{base}/Home/DameDatosHome", self.private(self.home))
         return app
 
     async def towns(self, request: web.Request) -> web.Response:
@@ -163,6 +164,9 @@ class FakeApp:
             }
         )
 
+    async def home(self, request: web.Request) -> web.Response:
+        return web.json_response(HOME)
+
     async def invoices(self, request: web.Request) -> web.Response:
         body = await request.json()
         assert body == {"limite": 200}
@@ -174,6 +178,7 @@ class FakeApp:
                         "numeroFactura": "enc",
                         "queFactura": "2026  6º Bimestre",
                         "estado": {"codigo": "04", "descripcion": "Pagado"},
+                        "cobrable": False,
                         "precio": 77.42,
                     },
                     {
@@ -186,6 +191,21 @@ class FakeApp:
                 ]
             }
         )
+
+
+HOME: dict[str, Any] = {
+    "fechaInicio": "2026-10-23T00:00:00",
+    "fechaFin": "2026-12-23T00:00:00",
+    "fechaProximaFactura": "2027-01-07T00:00:00",
+    "fechaProximaLectura": "0001-01-01T00:00:00",
+    "totalConsumo": 17.0,
+    "medida": "m3",
+    "totalGasto": 78.99,
+    "moneda": "€",
+    "mostrarConsumoMetros": True,
+    "mostrarConsumoEuros": True,
+    "consumoEstimado": False,
+}
 
 
 def day_rows(day: str, values: list[float], *, repeat_hour: int | None = None) -> dict[str, Any]:

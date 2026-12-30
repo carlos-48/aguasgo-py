@@ -7,6 +7,15 @@ Versions use calendar versioning `YEAR.MONTH.PATCH` (for example `2026.12.0`,
 then `2026.12.1` for later fixes in the same month). The first release of each
 month starts again at `.0`.
 
+## [2026.12.5] - 2026-12-30
+
+### Added
+
+- `AguasGoAppClient.get_current_period()` and the `CurrentPeriod` model: the
+  billing period without an invoice, with its consumption, the amount estimated
+  by the company and the date of the next invoice.
+- `Invoice.payable`: whether the app offers to pay the invoice.
+
 ## [2026.12.4] - 2026-12-23
 
 ### Added

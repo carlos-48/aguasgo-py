@@ -93,6 +93,28 @@ class Invoice:
     """Total amount in euros."""
     status: str
     """Payment status as shown by the site, e.g. ``Pagado``."""
+    payable: bool | None = None
+    """Whether the app offers to pay it (``None`` when the website is used)."""
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class CurrentPeriod:
+    """The billing period that has no invoice yet, as summarized by the app.
+
+    When its reading is taken the period stops growing, and it is still reported
+    until the invoice is issued.
+    """
+
+    start: date
+    end: date
+    """Last day included so far, or the day of the reading once it is taken."""
+    consumption_m3: float | None
+    cost_eur: float | None
+    """Amount estimated by the company, with fixed fees and taxes."""
+    next_reading_on: date | None
+    next_invoice_on: date | None
+    estimated: bool
+    """Whether the company estimated the consumption instead of measuring it."""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

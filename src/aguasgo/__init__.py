@@ -25,6 +25,7 @@ from .exceptions import (
 from .models import (
     BilledReading,
     Contract,
+    CurrentPeriod,
     DailyReading,
     HourlyConsumption,
     HourlyReading,
@@ -60,6 +61,7 @@ __all__ = [
     "AguasGoVerificationRequiredError",
     "BilledReading",
     "Contract",
+    "CurrentPeriod",
     "DailyReading",
     "HourlyConsumption",
     "HourlyReading",

@@ -23,16 +23,18 @@ from aguasgo import (
     AguasGoServiceUnavailableError,
     AguasGoSessionExpiredError,
     AguasGoVerificationRequiredError,
+    CurrentPeriod,
 )
 from aguasgo.app_client import (
     _token_expiry,
     encrypt_for_server,
     parse_billed,
+    parse_current_period,
     parse_hourly,
     parse_towns,
     synthetic_reference,
 )
-from fake_app import EMAIL, PASSWORD, REFERENCE, FakeApp, day_rows, make_jwt
+from fake_app import EMAIL, HOME, PASSWORD, REFERENCE, FakeApp, day_rows, make_jwt
 
 type ServerFactory = Callable[[web.Application], Awaitable[TestServer]]
 
@@ -111,7 +113,17 @@ async def test_login_contracts_and_data(
         ("ALTA", None, 30.0, ""),
         ("2026 6º Bimestre", "2026/6", 77.42, "Pagado"),
     ]
+    assert [i.payable for i in invoices] == [None, False]
     assert await client.get_invoices(date(2026, 12, 1), date(2026, 12, 31)) == []
+    assert await client.get_current_period() == CurrentPeriod(
+        start=date(2026, 10, 23),
+        end=date(2026, 12, 23),
+        consumption_m3=17.0,
+        cost_eur=78.99,
+        next_reading_on=None,
+        next_invoice_on=date(2027, 1, 7),
+        estimated=False,
+    )
     assert fake.calls  # every call reached the fake
     await client.logout()
     assert not _authenticated(client)
@@ -297,3 +309,30 @@ def test_helpers() -> None:
     assert synthetic_reference("01", "010", "c/ falsa   123") == synthetic_reference(
         "01", "010", "C/ FALSA 123"
     )
+
+
+def test_current_period_variants() -> None:
+    """Hidden figures and unknown dates are not made up."""
+    hidden = parse_current_period(
+        {
+            **HOME,
+            "mostrarConsumoEuros": False,
+            "totalConsumo": 1500.0,
+            "medida": "L",
+            "fechaProximaFactura": None,
+            "fechaProximaLectura": "2026-12-28T00:00:00",
+            "consumoEstimado": True,
+        }
+    )
+    assert hidden is not None
+    assert hidden.cost_eur is None
+    assert hidden.consumption_m3 == 1.5
+    assert hidden.next_invoice_on is None
+    assert hidden.next_reading_on == date(2026, 12, 28)
+    assert hidden.estimated
+    assert parse_current_period({}) is None
+    assert parse_current_period({**HOME, "fechaInicio": "0001-01-01T00:00:00"}) is None
+    malformed: list[object] = [[], {**HOME, "totalGasto": "x"}, {**HOME, "fechaFin": 3}]
+    for wrong in malformed:
+        with pytest.raises(AguasGoApiError):
+            parse_current_period(wrong)

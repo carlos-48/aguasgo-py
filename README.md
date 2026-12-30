@@ -77,7 +77,11 @@ Notes on the app API:
   a stable synthetic reference based on the supply is used.
 - Hourly data is requested one day at a time; the meter index and invoice
   numbers are not available.
-- Invoices cover about the last three years.
+- Invoices cover about the last three years. `Invoice.payable` tells whether the
+  app offers to pay it.
+- `get_current_period()` returns the billing period that has no invoice yet:
+  consumption, the amount estimated by the company (fixed fees and taxes
+  included) and the date of the next invoice.
 - If the API ever asks for an e-mailed code, `login()` raises
   `AguasGoVerificationRequiredError`.
 
